@@ -1,0 +1,144 @@
+# ============================================================
+# Node.js / JavaScript
+# ============================================================
+
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Package manager / cache
+.npm/
+.pnpm-store/
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/sdks
+!.yarn/versions
+
+# TypeScript
+*.tsbuildinfo
+
+# Logs
+*.log
+
+# ============================================================
+# React Native / Expo
+# ============================================================
+
+.expo/
+.expo-shared/
+
+# Expo generated files
+web-build/
+
+# React Native / Metro
+.metro-health-check*
+
+# ============================================================
+# Android
+# ============================================================
+
+# Gradle cache
+android/.gradle/
+
+# Android build output
+android/build/
+android/app/build/
+
+# Local Android SDK configuration
+android/local.properties
+
+# APK / AAB generated files
+*.apk
+*.aab
+
+# ============================================================
+# iOS
+# ============================================================
+
+# Xcode build output
+ios/build/
+
+# Xcode user-specific files
+ios/Pods/
+ios/*.xcworkspace/xcuserdata/
+ios/**/*.xcuserstate
+
+# ============================================================
+# Vite / Web
+# ============================================================
+
+dist/
+.vite/
+
+# Vite generated timestamp files
+vite.config.js.timestamp-*
+vite.config.ts.timestamp-*
+
+# ============================================================
+# Testing / Coverage
+# ============================================================
+
+coverage/
+*.lcov
+.nyc_output/
+
+# ============================================================
+# Caches / Temporary files
+# ============================================================
+
+.cache/
+.parcel-cache/
+.temp/
+.grunt/
+.fusebox/
+.svelte-kit/
+.nuxt/
+.next/
+.output/
+
+# ============================================================
+# Build / Compiled files
+# ============================================================
+
+build/Release/
+
+# ============================================================
+# IDE / Editor
+# ============================================================
+
+.vscode-test/
+
+# ============================================================
+# macOS
+# ============================================================
+
+.DS_Store
+
+# ============================================================
+# Miscellaneous
+# ============================================================
+
+*.tgz
+*.seed
+*.pid
+*.pid.lock
+*.lock-wscript
+*.yarn-integrity
+
+# Node REPL history
+.node_repl_history
+
+# Optional ESLint / Stylelint cache
+.eslintcache
+.stylelintcache
+git restore --staged .DS_Store

@@ -1,0 +1,109 @@
+--- a/controller/trainee/index.js
++++ b/controller/trainee/index.js
+@@ -842,55 +842,56 @@
+ exports.uploadAttendanceImage = async (req, res, next) => {
+   try {
+     const traineeId = Number(req.body.trainee_id);
+-
+-    if (!traineeId || !req.file) {
+-      return next({ status: 400, message: "trainee_id and image are required" });
+-    }
+-
+-    // 1️⃣ Count previous attendance
+-    const count = await prisma.traineeAttendance.count({
+-      where: { trainee_id: traineeId },
+-    });
+-
+-    const { imageUrl, slotNumber } =
+-      await uploadAttendanceImageToSlot({
+-        traineeId,
+-        file: req.file,
+-        attendanceCount: count,
+-      });
+-
+-    // 3️⃣ Find today’s attendance
++    const attendanceId = req.body.attendance_id == null ? null : Number(req.body.attendance_id);
++    if (!req.file || !Number.isSafeInteger(traineeId) || traineeId < 1 ||
++        (attendanceId !== null && (!Number.isSafeInteger(attendanceId) || attendanceId < 1))) {
++      return next({ status: 400, message: 'A valid trainee, attendance record and image are required.' });
++    }
++    if ((req.decoded?.role || req.decoded?.usertype) !== 'trainee' || req.user?.id !== traineeId) {
++      return next({ status: 403, message: 'You can only attach photos to your own check-in.' });
++    }
++
+     const today = new Date();
+     today.setHours(0, 0, 0, 0);
+-
+-    const attendance = await prisma.traineeAttendance.findFirst({
+-      where: {
+-        trainee_id: traineeId,
+-        date: { gte: today },
+-      },
+-      orderBy: { id: "desc" },
+-    });
+-
+-    if (!attendance) {
+-      return next({ status: 400, message: "Attendance not recorded for today" });
+-    }
+-
+-    const updated = await prisma.traineeAttendance.update({
+-      where: { id: attendance.id },
+-      data: {
+-        image_url: imageUrl,
+-        updated_at: new Date(),
+-        updated_by: traineeId,
+-      },
+-    });
+-
+-    return res.status(200).json({
+-      success: true,
+-      message: `Image uploaded in slot ${slotNumber}`,
+-      data: updated,
+-    });
+-  } catch (error) {
+-    console.error("Error uploading attendance image:", error);  
+-    return next(error);
+-  }
+-};
++    const tomorrow = new Date(today);
++    tomorrow.setDate(tomorrow.getDate() + 1);
++    const where = {
++      trainee_id: traineeId,
++      date: { gte: today, lt: tomorrow },
++      checkin_time: { not: null },
++    };
++    // Older clients send only trainee_id. New clients also name the confirmed record.
++    if (attendanceId !== null) where.id = attendanceId;
++
++    const updated = await prisma.$transaction(async tx => {
++      const rows = tx.traineeAttendance;
++      const record = await rows.findFirst({ where, orderBy: { id: 'desc' } });
++      if (!record) return null;
++      if (record.image_url) return record;
++
++      // The conditional update locks this row until the photo URL is committed.
++      // A concurrent retry receives the URL stored by the first successful request.
++      const claim = await rows.updateMany({
++        where: { ...where, id: record.id, OR: [{ image_url: null }, { image_url: '' }] },
++        data: { updated_by: traineeId },
++      });
++      if (!claim.count) return rows.findFirst({ where: { ...where, id: record.id } });
++
++      const count = await rows.count({ where: { trainee_id: traineeId } });
++      const { imageUrl } = await uploadAttendanceImageToSlot({
++        traineeId, file: req.file, attendanceCount: count,
++      });
++      return rows.update({
++        where: { id: record.id },
++        data: { image_url: imageUrl, updated_at: new Date(), updated_by: traineeId },
++      });
++    }, { timeout: 60000 });
++
++    if (!updated?.image_url) {
++      return next({ status: 409, message: 'A confirmed check-in for today is required before uploading a photo.' });
++    }
++    return res.status(200).json({ success: true, message: 'Attendance photo saved.', s3_url: updated.image_url, data: updated });
++  } catch (error) {
++    return next(error);
++  }
++};

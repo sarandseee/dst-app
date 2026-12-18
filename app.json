@@ -1,0 +1,45 @@
+{
+  "expo": {
+    "name": "Medha DST",
+    "slug": "medha-dst",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/medha-icon-mobile.png",
+    "userInterfaceStyle": "light",
+    "splash": {
+      "image": "./assets/medha-icon-mobile.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#ffffff"
+    },
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#ffffff",
+        "foregroundImage": "./assets/medha-icon-mobile.png"
+      },
+      "package": "com.anonymous.mobileapp"
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Choose an attendance photo for your trainee record.",
+          "cameraPermission": "Take a photo for your attendance record.",
+          "microphonePermission": false
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Check your distance from your assigned industry when you record attendance."
+        }
+      ],
+      "expo-status-bar"
+    ]
+  }
+}
